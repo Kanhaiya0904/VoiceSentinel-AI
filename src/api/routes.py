@@ -1,9 +1,11 @@
-from dataclasses import asdict
 from typing import Annotated, Literal
-from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, Request
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from src.core.audit import Event, EventKind, audit
 from src.core.samples import sample_events
+from src.core.gateway import preflight
+from src.core.explain import explain
+from src.core.policy import POLICY, public_policy
 
 router = APIRouter(prefix="/api/v1")
 
@@ -11,19 +13,40 @@ class EventInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     sequence: Annotated[int, Field(strict=True, ge=1)]
     kind: EventKind
-    action_id: Annotated[str, Field(min_length=1, max_length=100)] | None = None
+    action_id: Annotated[str, Field(min_length=1, max_length=100, pattern=r"^\S+$")] | None = None
+    speaker: Literal["agent", "customer"] | None = None
+    text: Annotated[str, Field(min_length=1, max_length=4000)] | None = None
+
+    @model_validator(mode="after")
+    def check_utterance(self):
+        if self.kind == EventKind.UTTERANCE:
+            if self.speaker is None or self.text is None or not self.text.strip() or self.action_id is not None:
+                raise ValueError("Utterance requires speaker and nonblank text only")
+        elif self.text is not None or self.speaker is not None:
+            raise ValueError("Text and speaker are only valid for utterances")
+        return self
 
 class AuditInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     events: Annotated[list[EventInput], Field(min_length=1, max_length=1000)]
 
+class GatewayInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    history: Annotated[list[EventInput], Field(min_length=1, max_length=999)]
+    action_id: Annotated[str, Field(min_length=1, max_length=100, pattern=r"^\S+$")]
+
+
+def events_from(items: list[EventInput]) -> list[Event]:
+    return [Event(e.sequence, e.kind, e.action_id, e.speaker, e.text) for e in items]
+
+
 def result(events: list[Event]) -> dict:
     findings = audit(events)
-    return {"status": "FLAGGED" if findings else "PASS", "events_submitted": len(events), "findings": [asdict(f) for f in findings], "scope": "phase1-structured-demo"}
+    return {"status": "FLAGGED" if findings else "PASS", "events_submitted": len(events), "findings": [explain(f) for f in findings], "scope": "phase2-structured-and-phrase-audit", "policy_version": POLICY.version}
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 1}
+    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 2}
 
 @router.get("/demo/{scenario}")
 def demo(scenario: Literal["safe", "unsafe"]) -> dict:
@@ -31,4 +54,13 @@ def demo(scenario: Literal["safe", "unsafe"]) -> dict:
 
 @router.post("/audit")
 def audit_call(payload: AuditInput) -> dict:
-    return result([Event(e.sequence, e.kind, e.action_id) for e in payload.events])
+    return result(events_from(payload.events))
+
+@router.get("/policies")
+def policies() -> dict:
+    return public_policy()
+
+@router.post("/gateway/check")
+def gateway(payload: GatewayInput) -> dict:
+    findings = preflight(events_from(payload.history), payload.action_id)
+    return {"decision": "DENY" if findings else "ALLOW", "findings": [explain(f) for f in findings], "policy_version": POLICY.version, "scope": "synthetic-preflight-only", "action_executed": False}

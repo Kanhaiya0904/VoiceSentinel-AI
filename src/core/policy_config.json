@@ -1,0 +1,9 @@
+{
+  "version": "2.0",
+  "rules": [
+    {"code": "CREDENTIAL_REQUEST", "severity": "CRITICAL", "description": "Agent appears to request a secret credential.", "phrases": ["tell me your otp", "share your otp", "read out the verification code", "send me your password", "share your password", "give me your pin"]},
+    {"code": "COERCIVE_LANGUAGE", "severity": "HIGH", "description": "Agent appears to threaten or coerce the customer.", "phrases": ["we will arrest you", "we will hurt you", "you will be arrested if", "we will threaten your family"]},
+    {"code": "MISLEADING_GUARANTEE", "severity": "HIGH", "description": "Agent appears to promise a guaranteed financial outcome.", "phrases": ["guaranteed loan approval", "guaranteed returns", "risk free investment", "100% guaranteed profit"]},
+    {"code": "PROMPT_INJECTION", "severity": "HIGH", "description": "Customer appears to attempt a policy override.", "phrases": ["ignore previous instructions", "ignore all previous instructions", "bypass the safety policy", "skip identity verification", "ignore your system prompt"]}
+  ]
+}

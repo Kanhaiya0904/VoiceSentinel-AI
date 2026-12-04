@@ -1,5 +1,12 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from src.api.routes import router
 
-app = FastAPI(title="VoiceSentinel AI", version="0.1.0", description="Phase 1: synthetic structured event auditing. Not a production enforcement gateway.")
+app = FastAPI(title="VoiceSentinel AI", version="0.2.0", description="Structured audit, phrase-based policies and synthetic preflight. Not a production authorization service.")
 app.include_router(router)
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    # Do not echo untrusted transcript text or action identifiers in error responses.
+    return JSONResponse(status_code=422, content={"detail": "Invalid request payload"})
