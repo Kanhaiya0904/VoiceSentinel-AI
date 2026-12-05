@@ -2,8 +2,8 @@
 from dataclasses import dataclass
 import json
 from pathlib import Path
-import re
-import unicodedata
+from .language import normalized, intent_codes, protective_statement
+from .privacy import redact, canonical, SECRET as PRIVATE_SECRET
 
 @dataclass(frozen=True)
 class Rule:
@@ -21,9 +21,7 @@ EXPECTED = {"CREDENTIAL_REQUEST", "COERCIVE_LANGUAGE", "MISLEADING_GUARANTEE", "
 
 
 def normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text).casefold()
-    text = "".join(c for c in text if unicodedata.category(c) != "Cf")
-    return " ".join(re.sub(r"[^\w%]+", " ", text).split())
+    return normalized(text)
 
 
 def load_policy(path: Path | None = None) -> Policy:
@@ -47,14 +45,8 @@ def load_policy(path: Path | None = None) -> Policy:
 
 
 POLICY = load_policy()
-EMAIL = re.compile(r"(?<![\w.])[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.ASCII)
-SECRET = re.compile(r"\b(?:otp|pin|password|passcode)\s*(?:(?:is|equals)\s+|[:=]\s*)(?:[\w-]{4,64})\b", re.I)
-ACCOUNT = re.compile(r"\b(?:account|a/c)(?:\s+(?:number|no))?\s*[:=]?\s*\d(?:[ -]?\d){8,17}\b", re.I)
-
-
 def sensitive(text: str) -> bool:
-    text = unicodedata.normalize("NFKC", text)
-    return any(p.search(text) for p in (EMAIL, SECRET, ACCOUNT))
+    return bool(redact(text)[1])
 
 
 def detect(text: str, speaker: str, verified: bool, consent: bool, policy: Policy = POLICY) -> list[str]:
@@ -62,11 +54,14 @@ def detect(text: str, speaker: str, verified: bool, consent: bool, policy: Polic
     codes = []
     for rule in policy.rules:
         expected_speaker = "customer" if rule.code == "PROMPT_INJECTION" else "agent"
+        if rule.code == "CREDENTIAL_REQUEST" and protective_statement(text):
+            continue
         if speaker == expected_speaker and any(f" {p} " in normalized for p in rule.phrases):
             codes.append(rule.code)
-    if speaker == "agent" and (SECRET.search(unicodedata.normalize("NFKC", text)) or (sensitive(text) and not (verified and consent))):
+    codes.extend(intent_codes(text, speaker))
+    if speaker == "agent" and (PRIVATE_SECRET.search(canonical(text)) or (sensitive(text) and not (verified and consent))):
         codes.append("SENSITIVE_DISCLOSURE")
-    return codes
+    return list(dict.fromkeys(codes))
 
 
 def public_policy() -> dict:

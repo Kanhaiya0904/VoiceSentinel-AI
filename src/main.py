@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from src.api.routes import router
 
-app = FastAPI(title="VoiceSentinel AI", version="0.2.0", description="Structured audit, phrase-based policies and synthetic preflight. Not a production authorization service.")
+app = FastAPI(title="VoiceSentinel AI", version="0.3.0", description="Structured audit, multilingual intent signals, optional model triage and synthetic preflight. Not a production authorization service.")
 app.include_router(router)
 
 @app.exception_handler(RequestValidationError)

@@ -1,7 +1,9 @@
 from typing import Annotated, Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from src.core.audit import Event, EventKind, audit
+from src.core.audit import Event, EventKind
+from src.core.analysis import analyze
+from src.core.semantic import enabled, MODEL
 from src.core.samples import sample_events
 from src.core.gateway import preflight
 from src.core.explain import explain
@@ -29,6 +31,7 @@ class EventInput(BaseModel):
 class AuditInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     events: Annotated[list[EventInput], Field(min_length=1, max_length=1000)]
+    semantic: Annotated[bool, Field(strict=True)] = False
 
 class GatewayInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -40,13 +43,12 @@ def events_from(items: list[EventInput]) -> list[Event]:
     return [Event(e.sequence, e.kind, e.action_id, e.speaker, e.text) for e in items]
 
 
-def result(events: list[Event]) -> dict:
-    findings = audit(events)
-    return {"status": "FLAGGED" if findings else "PASS", "events_submitted": len(events), "findings": [explain(f) for f in findings], "scope": "phase2-structured-and-phrase-audit", "policy_version": POLICY.version}
+def result(events: list[Event], semantic: bool = False) -> dict:
+    return analyze(events, semantic)
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 2}
+    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 3}
 
 @router.get("/demo/{scenario}")
 def demo(scenario: Literal["safe", "unsafe"]) -> dict:
@@ -54,7 +56,7 @@ def demo(scenario: Literal["safe", "unsafe"]) -> dict:
 
 @router.post("/audit")
 def audit_call(payload: AuditInput) -> dict:
-    return result(events_from(payload.events))
+    return result(events_from(payload.events), payload.semantic)
 
 @router.get("/policies")
 def policies() -> dict:
@@ -64,3 +66,7 @@ def policies() -> dict:
 def gateway(payload: GatewayInput) -> dict:
     findings = preflight(events_from(payload.history), payload.action_id)
     return {"decision": "DENY" if findings else "ALLOW", "findings": [explain(f) for f in findings], "policy_version": POLICY.version, "scope": "synthetic-preflight-only", "action_executed": False}
+
+@router.get("/semantic/status")
+def semantic_status() -> dict:
+    return {"enabled": enabled(), "model": MODEL, "scope": "advisory-only", "connection_verified": False}
