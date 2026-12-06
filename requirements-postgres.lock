@@ -1,0 +1,4 @@
+-r requirements.lock
+psycopg==3.2.9
+psycopg-binary==3.2.9
+tzdata==2025.2; sys_platform == "win32"

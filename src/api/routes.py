@@ -1,5 +1,6 @@
 from typing import Annotated, Literal
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Depends
+from src.workspace.auth import access, User
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from src.core.audit import Event, EventKind
 from src.core.analysis import analyze
@@ -48,25 +49,29 @@ def result(events: list[Event], semantic: bool = False) -> dict:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 3}
+    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 4}
 
 @router.get("/demo/{scenario}")
-def demo(scenario: Literal["safe", "unsafe"]) -> dict:
+def demo(scenario: Literal["safe", "unsafe"], user: User | None = Depends(access)) -> dict:
     return result(sample_events(scenario == "safe"))
 
 @router.post("/audit")
-def audit_call(payload: AuditInput) -> dict:
-    return result(events_from(payload.events), payload.semantic)
+def audit_call(payload: AuditInput, request: Request, user: User | None = Depends(access)) -> dict:
+    events = events_from(payload.events)
+    outcome = result(events, payload.semantic)
+    if user is not None:
+        outcome["record"] = request.app.state.store.record(user.username, events, outcome)
+    return outcome
 
 @router.get("/policies")
-def policies() -> dict:
+def policies(user: User | None = Depends(access)) -> dict:
     return public_policy()
 
 @router.post("/gateway/check")
-def gateway(payload: GatewayInput) -> dict:
+def gateway(payload: GatewayInput, user: User | None = Depends(access)) -> dict:
     findings = preflight(events_from(payload.history), payload.action_id)
     return {"decision": "DENY" if findings else "ALLOW", "findings": [explain(f) for f in findings], "policy_version": POLICY.version, "scope": "synthetic-preflight-only", "action_executed": False}
 
 @router.get("/semantic/status")
-def semantic_status() -> dict:
+def semantic_status(user: User | None = Depends(access)) -> dict:
     return {"enabled": enabled(), "model": MODEL, "scope": "advisory-only", "connection_verified": False}

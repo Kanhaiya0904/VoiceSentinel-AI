@@ -1,12 +1,34 @@
+import os
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from src.api.routes import router
+from src.workspace.auth import configured_auth
+from src.workspace.store import Store, IntegrityFailure
+from src.workspace.routes import router as workspace_router
 
-app = FastAPI(title="VoiceSentinel AI", version="0.3.0", description="Structured audit, multilingual intent signals, optional model triage and synthetic preflight. Not a production authorization service.")
-app.include_router(router)
+def create_app():
+    app = FastAPI(title='VoiceSentinel AI', version='0.4.0', description='Synthetic voice-agent audit and protected review workspace; not a production transaction authorization service.')
+    auth = configured_auth()
+    app.state.auth = auth
+    app.state.store = Store(os.getenv('VOICESENTINEL_DATABASE','data/workspace.sqlite3'),auth.ledger_key) if auth else None
+    app.include_router(router)
+    app.include_router(workspace_router)
 
-@app.exception_handler(RequestValidationError)
-async def invalid_request(request: Request, exc: RequestValidationError):
-    # Do not echo untrusted transcript text or action identifiers in error responses.
-    return JSONResponse(status_code=422, content={"detail": "Invalid request payload"})
+    @app.middleware("http")
+    async def no_cache(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request: Request, exc: RequestValidationError):
+        return JSONResponse(status_code=422, content={'detail':'Invalid request payload'})
+
+    @app.exception_handler(IntegrityFailure)
+    async def integrity_failure(request: Request, exc: IntegrityFailure):
+        return JSONResponse(status_code=503, content={'detail':'Ledger integrity check failed; investigate before continuing'})
+    return app
+
+app = create_app()
