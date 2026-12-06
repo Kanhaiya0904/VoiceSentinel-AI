@@ -13,7 +13,7 @@ class Experiment(BaseModel):
     calls: Annotated[int,Field(strict=True,ge=1,le=5000)]=1000
     seed: Annotated[int,Field(strict=True,ge=0,le=2**32-1)]=2027
     profile: Literal['mixed','adversarial','structural']='mixed'
-    split: Literal['baseline','challenge']='challenge'
+    split: Literal['baseline','challenge','validation']='challenge'
 
 @router.post('/run')
 def experiment(payload:Experiment, user:User|None=Depends(access)):

@@ -10,6 +10,8 @@ PAN = re.compile(r'(?<![A-Z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Z0-9])', re.I | re.ASCII
 
 
 def canonical(text: str) -> str:
+    if text.isascii():
+        return text
     return ''.join(c for c in ud.normalize('NFKC', text) if ud.category(c) != 'Cf')
 
 

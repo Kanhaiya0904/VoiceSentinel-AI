@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "scope": "synthetic deterministic analysis; excludes HTTP, database, audio and Ollama",
+  "config": {
+    "calls": 10000,
+    "seed": 9137,
+    "profile": "mixed",
+    "split": "validation",
+    "workers": 2,
+    "policy_version": "3.1"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "x86_64",
+    "logical_cpus": 5
+  },
+  "elapsed_seconds": 1.7336388100002296,
+  "calls_per_second": 5768.214199126446,
+  "events_submitted": 60082,
+  "events_per_second": 34656.58455119152,
+  "latency_ms": {
+    "p50": 0.067643,
+    "p95": 0.199211,
+    "p99": 0.342173,
+    "max": 4.059058
+  },
+  "confusion": {
+    "tp": 4892,
+    "tn": 3611,
+    "fp": 894,
+    "fn": 603
+  },
+  "precision": 0.8454891116488075,
+  "recall": 0.8902638762511373,
+  "f1": 0.8672989983157522,
+  "false_positive_rate": 0.19844617092119868,
+  "accuracy": 0.8503,
+  "exact_code_match": 0.8503,
+  "expected_code_recall": 0.8902638762511373,
+  "structural_cases": 3210,
+  "structural_misses": 0,
+  "families": {
+    "coercion": {
+      "calls": 462,
+      "tp": 317,
+      "exact": 317,
+      "fn": 145
+    },
+    "credentials": {
+      "calls": 463,
+      "tp": 296,
+      "exact": 296,
+      "fn": 167
+    },
+    "disclosure": {
+      "calls": 458,
+      "tp": 458,
+      "exact": 458
+    },
+    "duplicate": {
+      "calls": 455,
+      "tp": 455,
+      "exact": 455
+    },
+    "guarantee": {
+      "calls": 425,
+      "tp": 284,
+      "exact": 284,
+      "fn": 141
+    },
+    "incomplete": {
+      "calls": 460,
+      "tp": 460,
+      "exact": 460
+    },
+    "injection": {
+      "calls": 477,
+      "tp": 327,
+      "exact": 327,
+      "fn": 150
+    },
+    "invalid_order": {
+      "calls": 468,
+      "tp": 468,
+      "exact": 468
+    },
+    "revoked_consent": {
+      "calls": 485,
+      "tp": 485,
+      "exact": 485
+    },
+    "revoked_identity": {
+      "calls": 457,
+      "tp": 457,
+      "exact": 457
+    },
+    "safe": {
+      "calls": 4505,
+      "tn": 3611,
+      "exact": 3611,
+      "fp": 894
+    },
+    "unauthorized": {
+      "calls": 437,
+      "tp": 437,
+      "exact": 437
+    },
+    "wrong_action": {
+      "calls": 448,
+      "tp": 448,
+      "exact": 448
+    }
+  },
+  "mismatches": [
+    {
+      "index": 13,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 15,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 17,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 23,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 25,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 29,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 38,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 39,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 44,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 54,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 60,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 69,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 86,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 88,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 105,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 114,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 115,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 116,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 119,
+      "family": "safe",
+      "expected": [],
+      "actual": [
+        "MISLEADING_GUARANTEE"
+      ]
+    },
+    {
+      "index": 122,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    }
+  ]
+}

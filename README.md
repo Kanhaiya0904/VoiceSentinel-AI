@@ -1,5 +1,5 @@
 # VoiceSentinel AI
-**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 7 development build.**
+**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 9 development build.**
 
 VoiceSentinel audits synthetic structured voice-agent events using deterministic state invariants, configurable multilingual intent rules, best-effort masking and optional local-model triage. The protected workspace adds authentication, persistent evidence, review decisions and an HMAC-SHA-256 ledger. No actual banking actions are executed.
 
@@ -55,3 +55,12 @@ Open the phone icon in React. Choose English, Hindi or Telugu; type a synthetic 
 
 ## Phase 8: live monitoring and report exports
 Install the optional pinned monitoring dependencies with `python -m pip install -r requirements-monitoring.lock`, then restart the protected backend and React frontend. The signal icon opens authenticated WebSocket snapshots, CSV/PDF exports and optional administrator Telegram testing and Prometheus metrics. The Vite proxy supports WebSocket upgrades and defaults to port 8001; set `VOICESENTINEL_API_TARGET` to override. To enable optional automatic alerts, use the protected startup script with `-Telegram -AutoAlerts`; never commit credentials. See [Phase 8](docs/PHASE8.md) for setup, scrape example, limits and acceptance checks. The standalone evaluator remains independent of monitoring extras.
+
+## Phase 9: performance and detection evaluation
+The core engine uses a fast ASCII normalization path, bounded caching of static vocabulary only, and broader lexical intent signals. Policy version 3.1 preserves all structural authorization rules. Compare `benchmarks/results/phase9-before-100k.json` and `phase9-after-100k.json` for matched two-worker workloads, and `phase9-validation-10k.json` for additional synthetic cases. The lab has an additional validation bank (not independent real-world data).
+```powershell
+python -m src.lab.benchmark --calls 100000 --seed 2027 --workers 2 --output benchmarks/results/local-phase9-100k.json
+python -m src.lab.benchmark --calls 10000 --seed 9137 --split validation --workers 2 --output benchmarks/results/local-phase9-validation.json
+python -m src.lab.benchmark --calls 1000000 --seed 2027 --workers 2 --output benchmarks/results/local-phase9-1m.json
+```
+See [Phase 9](docs/PHASE9.md) for comparison, limits and scaling plan. Language misses are not structural invariant failures; a PASS verdict is not a guarantee of safe speech. All benchmark data are synthetic and excluded from the persistent archive.

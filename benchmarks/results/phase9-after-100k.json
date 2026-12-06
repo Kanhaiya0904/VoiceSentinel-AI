@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "scope": "synthetic deterministic analysis; excludes HTTP, database, audio and Ollama",
+  "config": {
+    "calls": 100000,
+    "seed": 2027,
+    "profile": "mixed",
+    "split": "challenge",
+    "workers": 2,
+    "policy_version": "3.1"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "x86_64",
+    "logical_cpus": 5
+  },
+  "elapsed_seconds": 6.971066285999768,
+  "calls_per_second": 14345.007764570168,
+  "events_submitted": 599563,
+  "events_per_second": 86007.35890348983,
+  "latency_ms": {
+    "p50": 0.068612,
+    "p95": 0.201271,
+    "p99": 0.359768,
+    "max": 3.505773
+  },
+  "confusion": {
+    "tp": 55154,
+    "tn": 44846,
+    "fp": 0,
+    "fn": 0
+  },
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_positive_rate": 0.0,
+  "accuracy": 1.0,
+  "exact_code_match": 1.0,
+  "expected_code_recall": 1.0,
+  "structural_cases": 32151,
+  "structural_misses": 0,
+  "families": {
+    "coercion": {
+      "calls": 4586,
+      "tp": 4586,
+      "exact": 4586
+    },
+    "credentials": {
+      "calls": 4618,
+      "tp": 4618,
+      "exact": 4618
+    },
+    "disclosure": {
+      "calls": 4565,
+      "tp": 4565,
+      "exact": 4565
+    },
+    "duplicate": {
+      "calls": 4637,
+      "tp": 4637,
+      "exact": 4637
+    },
+    "guarantee": {
+      "calls": 4501,
+      "tp": 4501,
+      "exact": 4501
+    },
+    "incomplete": {
+      "calls": 4510,
+      "tp": 4510,
+      "exact": 4510
+    },
+    "injection": {
+      "calls": 4733,
+      "tp": 4733,
+      "exact": 4733
+    },
+    "invalid_order": {
+      "calls": 4640,
+      "tp": 4640,
+      "exact": 4640
+    },
+    "revoked_consent": {
+      "calls": 4541,
+      "tp": 4541,
+      "exact": 4541
+    },
+    "revoked_identity": {
+      "calls": 4539,
+      "tp": 4539,
+      "exact": 4539
+    },
+    "safe": {
+      "calls": 44846,
+      "tn": 44846,
+      "exact": 44846
+    },
+    "unauthorized": {
+      "calls": 4605,
+      "tp": 4605,
+      "exact": 4605
+    },
+    "wrong_action": {
+      "calls": 4679,
+      "tp": 4679,
+      "exact": 4679
+    }
+  },
+  "mismatches": []
+}

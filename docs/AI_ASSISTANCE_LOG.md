@@ -19,3 +19,6 @@
 
 ### Phase 8 — Monitoring and notification trust boundaries
 The assistant implemented bounded authenticated WebSocket snapshots, metadata-only exports and optional Telegram delivery. We deliberately avoided URL query tokens, raw transcript alerts, unbounded notification concurrency and unauthenticated metrics. Automated tests simulate transport success/failure; actual external Telegram delivery and browser proxy behavior remain local verification tasks.
+
+## Observed Phase 9 negation false positives
+The first expanded detector flagged the benign sentence `Loan approval is not guaranteed.` because independent guarantee and finance signals co-occurred. The 10,000-call development-authored validation bank produced 894 false-positive calls and 603 false-negative calls. The original run is retained as `benchmarks/results/phase9-validation-before-negation-fix.json`. A narrow full-utterance negated-guarantee pattern removed the false positives on the repeated synthetic bank. The regression test also checks that a subsequent malicious guarantee is still flagged. Re-running the same bank produced 0 false positives and 603 false negatives. This is development-set validation, not independent evidence of generalization. No changes were made to structural authorization invariants.

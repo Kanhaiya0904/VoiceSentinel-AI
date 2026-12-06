@@ -35,7 +35,7 @@ def percentile(sorted_values, q):
 def run(calls=1000, seed=2027, profile='mixed', split='challenge', workers=1):
     if not 1 <= calls <= 1_000_000 or not 0 <= seed <= 2**32-1 or not 1 <= workers <= 8:
         raise ValueError('Invalid call count, seed or worker count')
-    if profile not in ('mixed','adversarial','structural') or split not in ('baseline','challenge'):
+    if profile not in ('mixed','adversarial','structural') or split not in ('baseline','challenge','validation'):
         raise ValueError('Invalid workload configuration')
     counts = Counter(); families = defaultdict(Counter); latencies=[]; misses=[]
     start=perf_counter()
@@ -75,7 +75,7 @@ def run(calls=1000, seed=2027, profile='mixed', split='challenge', workers=1):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--calls',type=int,default=1000); p.add_argument('--seed',type=int,default=2027)
-    p.add_argument('--profile',choices=['mixed','adversarial','structural'],default='mixed'); p.add_argument('--split',choices=['baseline','challenge'],default='challenge')
+    p.add_argument('--profile',choices=['mixed','adversarial','structural'],default='mixed'); p.add_argument('--split',choices=['baseline','challenge','validation'],default='challenge')
     p.add_argument('--workers',type=int,default=1); p.add_argument('--output',type=Path)
     a=p.parse_args(); report=run(a.calls,a.seed,a.profile,a.split,a.workers)
     raw=json.dumps(report,indent=2); print(raw)
