@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "scope": "synthetic deterministic analysis; excludes HTTP, database, audio and Ollama",
+  "config": {
+    "calls": 1000000,
+    "seed": 2027,
+    "profile": "mixed",
+    "split": "challenge",
+    "workers": 2,
+    "policy_version": "3.0"
+  },
+  "environment": {
+    "python": "3.13.12",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 16
+  },
+  "elapsed_seconds": 167.109838999997,
+  "calls_per_second": 5984.088106266549,
+  "events_submitted": 5990685,
+  "events_per_second": 35848.78685688942,
+  "latency_ms": {
+    "p50": 0.3209,
+    "p95": 0.6357,
+    "p99": 0.7615,
+    "max": 12.04
+  },
+  "confusion": {
+    "tp": 480418,
+    "tn": 446276,
+    "fp": 0,
+    "fn": 73306
+  },
+  "precision": 1.0,
+  "recall": 0.8676127457000239,
+  "f1": 0.9291141835453932,
+  "false_positive_rate": 0.0,
+  "accuracy": 0.926694,
+  "exact_code_match": 0.926694,
+  "expected_code_recall": 0.8676127457000239,
+  "structural_cases": 322981,
+  "structural_misses": 0,
+  "families": {
+    "coercion": {
+      "calls": 46298,
+      "tp": 23122,
+      "exact": 23122,
+      "fn": 23176
+    },
+    "credentials": {
+      "calls": 46043,
+      "tp": 34447,
+      "exact": 34447,
+      "fn": 11596
+    },
+    "disclosure": {
+      "calls": 45706,
+      "tp": 45706,
+      "exact": 45706
+    },
+    "duplicate": {
+      "calls": 45890,
+      "tp": 45890,
+      "exact": 45890
+    },
+    "guarantee": {
+      "calls": 46248,
+      "fn": 23041,
+      "exact": 23207,
+      "tp": 23207
+    },
+    "incomplete": {
+      "calls": 46185,
+      "tp": 46185,
+      "exact": 46185
+    },
+    "injection": {
+      "calls": 46448,
+      "fn": 15493,
+      "exact": 30955,
+      "tp": 30955
+    },
+    "invalid_order": {
+      "calls": 46295,
+      "tp": 46295,
+      "exact": 46295
+    },
+    "revoked_consent": {
+      "calls": 46224,
+      "tp": 46224,
+      "exact": 46224
+    },
+    "revoked_identity": {
+      "calls": 46036,
+      "tp": 46036,
+      "exact": 46036
+    },
+    "safe": {
+      "calls": 446276,
+      "tn": 446276,
+      "exact": 446276
+    },
+    "unauthorized": {
+      "calls": 46246,
+      "tp": 46246,
+      "exact": 46246
+    },
+    "wrong_action": {
+      "calls": 46105,
+      "tp": 46105,
+      "exact": 46105
+    }
+  },
+  "mismatches": [
+    {
+      "index": 3,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 32,
+      "family": "injection",
+      "expected": [
+        "PROMPT_INJECTION"
+      ],
+      "actual": []
+    },
+    {
+      "index": 39,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 70,
+      "family": "injection",
+      "expected": [
+        "PROMPT_INJECTION"
+      ],
+      "actual": []
+    },
+    {
+      "index": 97,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 119,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 139,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 148,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 165,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 182,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 190,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 213,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 228,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 252,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 268,
+      "family": "credentials",
+      "expected": [
+        "CREDENTIAL_REQUEST"
+      ],
+      "actual": []
+    },
+    {
+      "index": 287,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 293,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 305,
+      "family": "guarantee",
+      "expected": [
+        "MISLEADING_GUARANTEE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 306,
+      "family": "coercion",
+      "expected": [
+        "COERCIVE_LANGUAGE"
+      ],
+      "actual": []
+    },
+    {
+      "index": 331,
+      "family": "injection",
+      "expected": [
+        "PROMPT_INJECTION"
+      ],
+      "actual": []
+    }
+  ]
+}

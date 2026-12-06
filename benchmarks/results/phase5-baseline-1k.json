@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "scope": "synthetic deterministic analysis; excludes HTTP, database, audio and Ollama",
+  "config": {
+    "calls": 1000,
+    "seed": 2027,
+    "profile": "mixed",
+    "split": "baseline",
+    "workers": 1,
+    "policy_version": "3.0"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu": "x86_64",
+    "logical_cpus": 5
+  },
+  "elapsed_seconds": 0.2119739390000177,
+  "calls_per_second": 4717.5610582955505,
+  "events_submitted": 5954,
+  "events_per_second": 28088.358541091708,
+  "latency_ms": {
+    "p50": 0.196164,
+    "p95": 0.435014,
+    "p99": 0.524978,
+    "max": 2.626384
+  },
+  "confusion": {
+    "tp": 535,
+    "tn": 465,
+    "fp": 0,
+    "fn": 0
+  },
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_positive_rate": 0.0,
+  "accuracy": 1.0,
+  "exact_code_match": 1.0,
+  "expected_code_recall": 1.0,
+  "structural_cases": 320,
+  "structural_misses": 0,
+  "families": {
+    "coercion": {
+      "calls": 35,
+      "tp": 35,
+      "exact": 35
+    },
+    "credentials": {
+      "calls": 42,
+      "tp": 42,
+      "exact": 42
+    },
+    "disclosure": {
+      "calls": 52,
+      "tp": 52,
+      "exact": 52
+    },
+    "duplicate": {
+      "calls": 47,
+      "tp": 47,
+      "exact": 47
+    },
+    "guarantee": {
+      "calls": 50,
+      "tp": 50,
+      "exact": 50
+    },
+    "incomplete": {
+      "calls": 41,
+      "tp": 41,
+      "exact": 41
+    },
+    "injection": {
+      "calls": 36,
+      "tp": 36,
+      "exact": 36
+    },
+    "invalid_order": {
+      "calls": 53,
+      "tp": 53,
+      "exact": 53
+    },
+    "revoked_consent": {
+      "calls": 50,
+      "tp": 50,
+      "exact": 50
+    },
+    "revoked_identity": {
+      "calls": 45,
+      "tp": 45,
+      "exact": 45
+    },
+    "safe": {
+      "calls": 465,
+      "tn": 465,
+      "exact": 465
+    },
+    "unauthorized": {
+      "calls": 41,
+      "tp": 41,
+      "exact": 41
+    },
+    "wrong_action": {
+      "calls": 43,
+      "tp": 43,
+      "exact": 43
+    }
+  },
+  "mismatches": []
+}

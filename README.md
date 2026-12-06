@@ -1,5 +1,5 @@
 # VoiceSentinel AI
-**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 4 development build.**
+**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 5 development build.**
 
 VoiceSentinel audits synthetic structured voice-agent events using deterministic state invariants, configurable multilingual intent rules, best-effort masking and optional local-model triage. The protected workspace adds authentication, persistent evidence, review decisions and an HMAC-SHA-256 ledger. No actual banking actions are executed.
 
@@ -7,7 +7,7 @@ VoiceSentinel audits synthetic structured voice-agent events using deterministic
 ```sh
 python -m src.cli
 ```
-Expected: authorized sample PASS, unauthorized sample FLAGGED. This is a narrow smoke evaluation; the 100,000-call simulator and measured stress benchmarks are still pending. Docker candidate: `docker compose run --rm --build evaluator` (clean Docker build not yet verified).
+Expected: authorized sample PASS, unauthorized sample FLAGGED. This is a narrow smoke evaluation. For a seeded workload evaluation, use `python -m src.lab.benchmark --calls 1000`. Docker candidate: `docker compose run --rm --build evaluator` (clean Docker build not yet verified).
 
 ## Local setup (Windows PowerShell)
 From the repository root, use Python 3.13 and Node 22.12+:
@@ -37,4 +37,12 @@ To run the previous stateless synthetic API without a database or login, leave `
 ## Architecture
 React / Vite same-origin proxy → FastAPI → deterministic audit + optional advisory Ollama → metadata-only evidence → transactional SQLite/PostgreSQL ledger → administrator review and integrity verification. Stateless CLI shares the same core verifier. Review decisions are separate ledger entries; the original verdict is retained. See [Phase 4](docs/PHASE4.md) for RBAC, schema, tests and limitations. Earlier phases: [1](docs/PHASE1.md), [2](docs/PHASE2.md), [3](docs/PHASE3.md).
 
-The software is an engineering challenge prototype, not a production financial authorization service or a compliance certification. Use synthetic data only. Mandatory final benchmarks, full submission report, Docker reproduction, and broader out-of-sample evaluation remain pending.
+The software is an engineering challenge prototype, not a production financial authorization service or a compliance certification. Use synthetic data only. Synthetic benchmark results are available; end-to-end HTTP/database load testing, full submission report, clean Docker reproduction and broader independent evaluation remain pending.
+
+## Phase 5: adversarial laboratory and benchmarking
+```powershell
+python -m src.lab.benchmark --calls 100000 --seed 2027 --workers 2 --output benchmarks/results/local-challenge-100k.json
+python -m src.lab.benchmark --calls 1000 --seed 2027 --split baseline
+python -m src.lab.benchmark --calls 10000 --seed 42 --profile structural
+```
+The React sidebar code icon opens the laboratory (up to 5,000 calls per experiment). Runs use the deterministic analysis pipeline with no Ollama, database writes, actual calls or financial execution. They do not change the existing audit ledger. The CLI supports up to 1 million calls and 8 workers. Reports include observed classification metrics, exact code match, structural misses, latency and environment. See [Phase 5](docs/PHASE5.md) for methodology and limitations.

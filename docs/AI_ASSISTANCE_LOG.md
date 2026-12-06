@@ -6,3 +6,8 @@
 - Original AI-generated API labeled the input length `events_processed`. The monitor stops early on invalid event sequence, so this could imply processing of events never evaluated.
 - Reproduction: `test_invalid_sequence_reports_submitted_not_processed` failed with KeyError for `events_submitted` before the change.
 - Fix: rename API field and React binding to `events_submitted`; UI already describes it as events submitted. This avoids a misleading monitoring metric. Regression test verifies both the new field and absence of the misleading one. Candidate should independently rerun and explain this correction.
+
+## Observed Phase 5 multiprocessing issue
+- Initial AI-generated benchmark used the platform-default process context. The 114-test run passed but emitted two `DeprecationWarning` messages: this process is multi-threaded, use of fork() may lead to deadlocks in the child.
+- Diagnosis: the process pool inherited the Linux fork default in Python 3.13 while the test process had threads; Windows uses spawn. This was a portability and potential deadlock risk, not an observed deadlock.
+- Fix: explicitly use `multiprocessing.get_context('spawn')`, with top-level picklable batch function and guarded CLI entry point. Re-run the worker reproducibility test and complete suite: 114 passed, without those warnings. Candidate should repeat on Windows.
