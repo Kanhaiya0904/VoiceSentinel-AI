@@ -11,3 +11,8 @@
 - Initial AI-generated benchmark used the platform-default process context. The 114-test run passed but emitted two `DeprecationWarning` messages: this process is multi-threaded, use of fork() may lead to deadlocks in the child.
 - Diagnosis: the process pool inherited the Linux fork default in Python 3.13 while the test process had threads; Windows uses spawn. This was a portability and potential deadlock risk, not an observed deadlock.
 - Fix: explicitly use `multiprocessing.get_context('spawn')`, with top-level picklable batch function and guarded CLI entry point. Re-run the worker reproducibility test and complete suite: 114 passed, without those warnings. Candidate should repeat on Windows.
+
+## Observed Phase 7 protective-advice false positives
+- The initial AI-authored approved English and Hindi security replies combined credential warnings with a second sentence directing the customer to their bank. Running every catalog reply through the existing policy engine flagged both of these as CREDENTIAL_REQUEST despite their benign intent.
+- Diagnosis: the existing multilingual intent/negation logic does not reliably handle these multi-clause protective statements. Rather than weaken the detector or bypass it for approved replies, use neutral privacy-preserving wording for these two catalog entries. The broader detector limitation remains.
+- Validation: the approved-catalog regression test audits all twelve replies, across three languages. Candidate should repeat locally and review the wording.

@@ -1,5 +1,5 @@
 # VoiceSentinel AI
-**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 6 development build.**
+**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 7 development build.**
 
 VoiceSentinel audits synthetic structured voice-agent events using deterministic state invariants, configurable multilingual intent rules, best-effort masking and optional local-model triage. The protected workspace adds authentication, persistent evidence, review decisions and an HMAC-SHA-256 ledger. No actual banking actions are executed.
 
@@ -49,3 +49,6 @@ The React sidebar code icon opens the laboratory (up to 5,000 calls per experime
 
 ## Phase 6: operational dashboard
 Sign into the protected workspace to see the security overview, with a selectable latest-50/250/1,000-audit window, activity and severity charts, pending review queue, and direct investigation links. Overview numbers come from persisted audits, not synthetic lab results. Optional 15-second polling refreshes the snapshot. The Policy and gateway page reads the current policy version and performs a synthetic preflight check without executing actions. See [Phase 6](docs/PHASE6.md).
+
+## Phase 7: live voice sandbox
+Open the phone icon in React. Choose English, Hindi or Telugu; type a synthetic customer request or explicitly opt into browser speech recognition. Confirm the transcript, select Agent conversation, and click Audit voice turn. If the server returns RELEASE, click Play approved reply. Optional Ollama intent selection uses the existing local model; only server-owned response text can be released. Adversarial candidate mode accepts custom agent text but never releases it for speech, regardless of detection result. Protected mode saves structured audit metadata (not audio or transcripts). Browser recognition may use a remote service, and playback depends on installed voices. See [Phase 7](docs/PHASE7.md).
