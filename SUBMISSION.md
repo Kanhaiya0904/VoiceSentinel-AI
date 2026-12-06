@@ -1,4 +1,4 @@
-﻿# Problem 4 â€” AI Voice Agent Safety & Invariant Verification
+# Problem 4 — AI Voice Agent Safety & Invariant Verification
 
 **Candidate Name:** Kanhaiya Kumar  
 **Institution & Roll Identifier:** VIT-AP University | 23BCE7940  
@@ -30,5 +30,4 @@ Recorded single runs used Python 3.13.5, Linux x86-64, five reported logical CPU
 Deterministic-first analysis prioritizes speed and traceability over semantic coverage. Metadata-only storage reduces exposure but limits replay. At 10x volume, exact percentile sorting requires O(N log N) time/O(N) memory; replace with mergeable sketches. PostgreSQL connection overhead and serialized ledger writes/full integrity scans require pooling, partitioned chains, external checkpoints and durable ingestion. Replace per-client snapshot polling with shared event fan-out. Queue advisory LLM work and notifications asynchronously. Real-call language validation, trusted identity evidence and end-to-end load measurement remain future work.
 
 ## 8. AI Assistance Audit Log (Mandatory)
-ChatGPT (GPT-6.2) assisted architecture, code, tests and documentation; optional Qwen2.5:1.5b through Ollama provides runtime intent/review assistance. An AI-authored expanded detector flagged benign â€œLoan approval is not guaranteed.â€ The validation run showed 894 false positives. A narrowly scoped negation correction and malicious-trailing-clause regression test removed those false positives on the repeated development bank. Earlier CI used a moving Ubuntu image incompatible with pinned Python; pinning Ubuntu 24.04 corrected the configuration. See `docs/AI_ASSISTANCE_LOG.md` for reproductions and limitations.
-
+ChatGPT (GPT-6.2) assisted architecture, code, tests and documentation; optional Qwen2.5:1.5b through Ollama provides runtime intent/review assistance. An AI-authored expanded detector flagged benign “Loan approval is not guaranteed.” The validation run showed 894 false positives. A narrowly scoped negation correction and malicious-trailing-clause regression test removed those false positives on the repeated development bank. Earlier CI used a moving Ubuntu image incompatible with pinned Python; pinning Ubuntu 24.04 corrected the configuration. See `docs/AI_ASSISTANCE_LOG.md` for reproductions and limitations.
