@@ -11,3 +11,7 @@ frontend/dist/
 *.sqlite3
 .coverage
 .DS_Store
+*.sqlite3-*
+*.db-*
+*.log
+.hypothesis/

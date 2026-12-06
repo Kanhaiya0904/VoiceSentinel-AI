@@ -22,3 +22,7 @@ The assistant implemented bounded authenticated WebSocket snapshots, metadata-on
 
 ## Observed Phase 9 negation false positives
 The first expanded detector flagged the benign sentence `Loan approval is not guaranteed.` because independent guarantee and finance signals co-occurred. The 10,000-call development-authored validation bank produced 894 false-positive calls and 603 false-negative calls. The original run is retained as `benchmarks/results/phase9-validation-before-negation-fix.json`. A narrow full-utterance negated-guarantee pattern removed the false positives on the repeated synthetic bank. The regression test also checks that a subsequent malicious guarantee is still flagged. Re-running the same bank produced 0 false positives and 603 false negatives. This is development-set validation, not independent evidence of generalization. No changes were made to structural authorization invariants.
+
+## Phase 10 release review
+- Reopened the original assignment and mapped the eight report sections to actual source and stored benchmark evidence. The offline evaluator uses standard-library code only; added a separate API image target so reviewer sample evaluation need not install web dependencies. CI preserves the Ubuntu 24.04/Python 3.13.5 correction and now tests frontend and container execution as separate jobs.
+- No claim of a clean Docker build or browser production build is made from this environment. Candidate must verify these locally before freeze.

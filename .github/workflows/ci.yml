@@ -1,33 +1,36 @@
-name: Backend checks
-
-on:
-  push:
-  pull_request:
-
+name: VoiceSentinel checks
+on: [push, pull_request]
 permissions:
   contents: read
-
 jobs:
-  tests:
+  backend:
     runs-on: ubuntu-24.04
-
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.13.5"
-
-      - name: Install dependencies
-        run: python -m pip install -r requirements-dev.lock
-
-      - name: Verify dependencies
-        run: python -m pip check
-
-      - name: Run automated tests
-        run: python -m pytest -v
-
-      - name: Run standalone evaluator
-        run: python -m src.cli
+          python-version: '3.13.5'
+      - run: python -m pip install -r requirements-dev.lock -r requirements-monitoring.lock -r requirements-postgres.lock
+      - run: python -m pip check
+      - run: python -m pytest -q
+      - run: python -m src.evaluate
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci
+      - run: npm run build
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose run --rm --build evaluator

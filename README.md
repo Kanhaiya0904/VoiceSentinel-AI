@@ -1,19 +1,30 @@
 # VoiceSentinel AI
-**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 9 development build.**
+**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Final engineering challenge release (Phase 10 packaging).**
 
 VoiceSentinel audits synthetic structured voice-agent events using deterministic state invariants, configurable multilingual intent rules, best-effort masking and optional local-model triage. The protected workspace adds authentication, persistent evidence, review decisions and an HMAC-SHA-256 ledger. No actual banking actions are executed.
 
-## One-command sample evaluation
+## One-command sample evaluation (recommended for reviewers)
+From the repository root, with Docker Desktop/Engine and Compose v2 running:
+
 ```sh
-python -m src.cli
+docker compose run --rm --build evaluator
 ```
-Expected: authorized sample PASS, unauthorized sample FLAGGED. This is a narrow smoke evaluation. For a seeded workload evaluation, use `python -m src.lab.benchmark --calls 1000`. Docker candidate: `docker compose run --rm --build evaluator` (clean Docker build not yet verified).
+
+The default container target uses Python 3.13.5 and the standard library only. It runs two reference calls and three dynamically seeded 1,000-call workloads (challenge, structural, validation), with networking disabled at runtime. JSON includes verdicts, confusion matrices, latency, throughput and counterexamples. Exit 0 means expected reference verdicts/codes and zero tested structural misses; language misses remain visible. Exit 1 signals failure of that acceptance criterion. No DB, API key, React build, audio, Ollama, or real customer data is needed. Base-image download time depends on network/cache; verify the clean build plus execution against the three-minute cutoff on the submission machine. The Python release tag is pinned, not the registry digest.
+
+Equivalent offline command with Python 3.13.5 installed (no third-party packages):
+
+```sh
+python -m src.evaluate
+```
+
+`python -m src.cli` remains a minimal two-call smoke test. Change the evaluator seed and call count with `python -m src.evaluate --seed 42 --calls 1000`. Custom event arrays can be submitted to `POST /api/v1/audit`; see Swagger and `docs/PHASE2.md` for schema. Use synthetic data only.
 
 ## Local setup (Windows PowerShell)
-From the repository root, use Python 3.13 and Node 22.12+:
+From the repository root, use Python 3.13.5 (tested core; compatible local 3.13 patch releases may work) and Node 22.16.0 or compatible Node 22.12+. Create a virtual environment if absent with `py -3.13 -m venv .venv`:
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.lock
+python -m pip install -r requirements-dev.lock -r requirements-monitoring.lock -r requirements-postgres.lock
 python -m pip check
 python -m pytest -q
 ```
@@ -30,14 +41,27 @@ npm ci
 npm run build
 npm run dev
 ```
-Use `npm install` once if `package-lock.json` has not yet been generated. Verify that `frontend/vite.config.ts` proxies `/api` to `http://127.0.0.1:8001` before starting Vite. Open http://127.0.0.1:5173. Swagger: http://127.0.0.1:8001/docs.
+The committed `frontend/package-lock.json` is required for reproducible frontend builds. If absent, generate it once with `npm install`, verify `npm ci` and commit it. Verify that `frontend/vite.config.ts` proxies `/api` to `http://127.0.0.1:8001` before starting Vite. Open http://127.0.0.1:5173. Swagger: http://127.0.0.1:8001/docs.
 
 To run the previous stateless synthetic API without a database or login, leave `VOICESENTINEL_WORKSPACE` unset (or set it to `0`) and run `python -m uvicorn src.main:app --host 127.0.0.1 --port 8001`. This mode does not save audits. Never expose the demo to a public network.
 
 ## Architecture
 React / Vite same-origin proxy → FastAPI → deterministic audit + optional advisory Ollama → metadata-only evidence → transactional SQLite/PostgreSQL ledger → administrator review and integrity verification. Stateless CLI shares the same core verifier. Review decisions are separate ledger entries; the original verdict is retained. See [Phase 4](docs/PHASE4.md) for RBAC, schema, tests and limitations. Earlier phases: [1](docs/PHASE1.md), [2](docs/PHASE2.md), [3](docs/PHASE3.md).
 
-The software is an engineering challenge prototype, not a production financial authorization service or a compliance certification. Use synthetic data only. Synthetic benchmark results are available; end-to-end HTTP/database load testing, full submission report, clean Docker reproduction and broader independent evaluation remain pending.
+```mermaid
+flowchart TD
+    UI[React security workspace] --> API[FastAPI + JWT / RBAC]
+    API --> Core[State verifier + policy engine]
+    CLI[Offline evaluator / seeded benchmark] --> Core
+    Core --> Triage[Risk scoring + masking]
+    Triage -. optional .-> LLM[Local Ollama advisory review]
+    Triage --> Ledger[Transactional metadata ledger]
+    Ledger --> Review[Investigation / reports / live snapshots]
+    Ledger -. optional .-> Alerts[Telegram alerts]
+    API --> Voice[Voice sandbox: audited approved replies]
+```
+
+The software is an engineering challenge prototype, not a production financial authorization service or a compliance certification. Use synthetic data only. Synthetic benchmark reports are included. End-to-end HTTP/database load testing, broader independent evaluation and local clean Docker verification remain separate acceptance checks.
 
 ## Phase 5: adversarial laboratory and benchmarking
 ```powershell
@@ -64,3 +88,14 @@ python -m src.lab.benchmark --calls 10000 --seed 9137 --split validation --worke
 python -m src.lab.benchmark --calls 1000000 --seed 2027 --workers 2 --output benchmarks/results/local-phase9-1m.json
 ```
 See [Phase 9](docs/PHASE9.md) for comparison, limits and scaling plan. Language misses are not structural invariant failures; a PASS verdict is not a guarantee of safe speech. All benchmark data are synthetic and excluded from the persistent archive.
+
+## Release documentation and evaluation evidence
+
+- [Submission report](SUBMISSION.md) (maximum 800 words).
+- [Threat model and limitations](docs/THREAT_MODEL.md).
+- [Performance methodology, evidence and scalability](docs/PHASE9.md).
+- [AI assistance audit log](docs/AI_ASSISTANCE_LOG.md).
+- [Final release and freeze procedure](docs/PHASE10.md).
+- Benchmark JSON: `benchmarks/results/`.
+
+CI runs the pinned backend dependency install, full Python test suite, offline evaluator, locked React production build and Docker sample evaluation on Ubuntu 24.04. The optional API container starts in stateless synthetic mode on port 8001: `docker compose --profile api up --build api`. The protected local workspace remains the recommended UI demonstration path. No secrets belong in Git.
