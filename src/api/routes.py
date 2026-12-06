@@ -49,7 +49,7 @@ def result(events: list[Event], semantic: bool = False) -> dict:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 5}
+    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 6}
 
 @router.get("/demo/{scenario}")
 def demo(scenario: Literal["safe", "unsafe"], user: User | None = Depends(access)) -> dict:

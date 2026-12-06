@@ -1,5 +1,5 @@
 # VoiceSentinel AI
-**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 5 development build.**
+**Yubi Problem 4 — AI Voice Agent Safety & Invariant Verification. Phase 6 development build.**
 
 VoiceSentinel audits synthetic structured voice-agent events using deterministic state invariants, configurable multilingual intent rules, best-effort masking and optional local-model triage. The protected workspace adds authentication, persistent evidence, review decisions and an HMAC-SHA-256 ledger. No actual banking actions are executed.
 
@@ -46,3 +46,6 @@ python -m src.lab.benchmark --calls 1000 --seed 2027 --split baseline
 python -m src.lab.benchmark --calls 10000 --seed 42 --profile structural
 ```
 The React sidebar code icon opens the laboratory (up to 5,000 calls per experiment). Runs use the deterministic analysis pipeline with no Ollama, database writes, actual calls or financial execution. They do not change the existing audit ledger. The CLI supports up to 1 million calls and 8 workers. Reports include observed classification metrics, exact code match, structural misses, latency and environment. See [Phase 5](docs/PHASE5.md) for methodology and limitations.
+
+## Phase 6: operational dashboard
+Sign into the protected workspace to see the security overview, with a selectable latest-50/250/1,000-audit window, activity and severity charts, pending review queue, and direct investigation links. Overview numbers come from persisted audits, not synthetic lab results. Optional 15-second polling refreshes the snapshot. The Policy and gateway page reads the current policy version and performs a synthetic preflight check without executing actions. See [Phase 6](docs/PHASE6.md).

@@ -51,3 +51,9 @@ def review(audit_id: str, payload: Review, request: Request, user: User=Depends(
 @router.get('/integrity')
 def integrity(request: Request, user: User=Depends(admin_user)):
     return request.app.state.store.verify()
+
+@router.get('/overview')
+def overview(request: Request, user: User=Depends(workspace_user), limit: int=Query(250,ge=1,le=1000)):
+    from .overview import summarize
+    # Read one consistent, bounded result set, including latest review decisions.
+    return summarize(request.app.state.store.list(limit+1),limit)

@@ -9,7 +9,7 @@ from src.workspace.routes import router as workspace_router
 from src.lab.routes import router as lab_router
 
 def create_app():
-    app = FastAPI(title='VoiceSentinel AI', version='0.5.0', description='Synthetic voice-agent audit and protected review workspace; not a production transaction authorization service.')
+    app = FastAPI(title='VoiceSentinel AI', version='0.6.0', description='Synthetic voice-agent audit and protected review workspace; not a production transaction authorization service.')
     auth = configured_auth()
     app.state.auth = auth
     app.state.store = Store(os.getenv('VOICESENTINEL_DATABASE','data/workspace.sqlite3'),auth.ledger_key) if auth else None
