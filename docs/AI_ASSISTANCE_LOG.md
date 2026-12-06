@@ -16,3 +16,6 @@
 - The initial AI-authored approved English and Hindi security replies combined credential warnings with a second sentence directing the customer to their bank. Running every catalog reply through the existing policy engine flagged both of these as CREDENTIAL_REQUEST despite their benign intent.
 - Diagnosis: the existing multilingual intent/negation logic does not reliably handle these multi-clause protective statements. Rather than weaken the detector or bypass it for approved replies, use neutral privacy-preserving wording for these two catalog entries. The broader detector limitation remains.
 - Validation: the approved-catalog regression test audits all twelve replies, across three languages. Candidate should repeat locally and review the wording.
+
+### Phase 8 — Monitoring and notification trust boundaries
+The assistant implemented bounded authenticated WebSocket snapshots, metadata-only exports and optional Telegram delivery. We deliberately avoided URL query tokens, raw transcript alerts, unbounded notification concurrency and unauthenticated metrics. Automated tests simulate transport success/failure; actual external Telegram delivery and browser proxy behavior remain local verification tasks.

@@ -1,5 +1,5 @@
 from typing import Annotated, Literal
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, BackgroundTasks
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from src.workspace.auth import User, access
 from src.core.semantic import enabled, MODEL
@@ -20,8 +20,10 @@ def status(user: User | None = Depends(access)):
     return {'model_enabled':enabled(), 'model':MODEL, 'mode':'bounded-turn-demo', 'languages':['en','hi','te']}
 
 @router.post('/turn')
-def turn(payload: Turn, request: Request, user: User | None = Depends(access)):
+def turn(payload: Turn, request: Request, background: BackgroundTasks, user: User | None = Depends(access)):
     events, outcome, decision = evaluate(payload.customer,payload.language,payload.use_model,payload.candidate)
     if user is not None:
         outcome['record'] = request.app.state.store.record(user.username,events,outcome)
+        background.add_task(request.app.state.telegram.notify,outcome["record"],outcome)
+    request.app.state.metrics.audit(outcome["status"])
     return {**decision, 'audit':outcome}

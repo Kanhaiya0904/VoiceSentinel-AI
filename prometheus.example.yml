@@ -1,0 +1,11 @@
+# Local evaluation only. Supply an admin JWT via an ignored credentials file.
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: voicesentinel
+    metrics_path: /api/v1/monitoring/metrics
+    authorization:
+      type: Bearer
+      credentials_file: .env.prometheus-token
+    static_configs:
+      - targets: ['127.0.0.1:8001']

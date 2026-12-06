@@ -1,5 +1,5 @@
 from typing import Annotated, Literal
-from fastapi import APIRouter, Request, Depends
+from fastapi import APIRouter, Request, Depends, BackgroundTasks
 from src.workspace.auth import access, User
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from src.core.audit import Event, EventKind
@@ -49,18 +49,20 @@ def result(events: list[Event], semantic: bool = False) -> dict:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 7}
+    return {"status": "ok", "service": "VoiceSentinel AI", "phase": 8}
 
 @router.get("/demo/{scenario}")
 def demo(scenario: Literal["safe", "unsafe"], user: User | None = Depends(access)) -> dict:
     return result(sample_events(scenario == "safe"))
 
 @router.post("/audit")
-def audit_call(payload: AuditInput, request: Request, user: User | None = Depends(access)) -> dict:
+def audit_call(payload: AuditInput, request: Request, background: BackgroundTasks, user: User | None = Depends(access)) -> dict:
     events = events_from(payload.events)
     outcome = result(events, payload.semantic)
     if user is not None:
         outcome["record"] = request.app.state.store.record(user.username, events, outcome)
+        background.add_task(request.app.state.telegram.notify,outcome["record"],outcome)
+    request.app.state.metrics.audit(outcome["status"])
     return outcome
 
 @router.get("/policies")

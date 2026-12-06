@@ -1,0 +1,23 @@
+# Phase 8 — Live monitoring, notifications and reports
+
+## Local setup
+
+Stop the backend and frontend. Install `python -m pip install -r requirements-monitoring.lock` in the existing virtual environment. This installs the WebSocket server transport and PDF library, without changing the standalone core's dependency lock. Run `python -m pip check`, `python -m pytest -q`, and `python -m src.cli`. The PDF test is skipped if the optional dependency is absent. The full suite with the monitoring extra installed is 150 tests.
+
+Start protected mode as before (`-Storage postgresql -Ollama` or SQLite). Start Vite with `npm run build` and `npm run dev`. The update changes the Vite proxy to WebSocket-capable mode and preserves the known Windows backend port 8001. For a backend on a different port set `VOICESENTINEL_API_TARGET` in the frontend terminal before starting Vite. The new signal icon opens Live monitoring & reports, only in protected mode.
+
+## Live monitoring
+
+Open the monitoring page in one tab, then log in and perform an audit in a second tab. The first tab receives a bounded latest-250 snapshot without a manual refresh, including recent records and investigation counts. The server checks the database every two seconds, transmits changed snapshots only, and uses the same metadata-only aggregation as the overview. This is not an event bus or audio stream. The first WebSocket frame carries the existing in-memory JWT (not the URL); token validity is rechecked on every iteration. Same-origin browser connections only; 16 concurrent streams per process. Reconnect manually if disconnected; sign in again after expiry. No persistent notification queue, cursor or guaranteed delivery. The polling load increases with connected clients; production would use a shared event bus, materialized aggregates and TLS.
+
+## Telegram (optional)
+
+Create a dedicated demo bot through BotFather, send /start to the bot, and run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\get-telegram-chat.ps1` to find numeric chat IDs from message updates. Choose only your own private chat. Restart the protected backend with `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-workspace.ps1 -Storage postgresql -Ollama -Telegram -AutoAlerts`. Supply the token and chat ID when prompted. Omit `-AutoAlerts` for manual testing only. Do not commit or share the token. On the monitoring page, administrators can Send test alert. When automatic alerts are enabled, a persisted audit with critical findings schedules a best-effort send after the response. It sends only server-issued audit ID, risk and critical count. No raw transcript or identifiers. The network timeout is five seconds and at most two sends are in progress; additional concurrent sends may be dropped. Failed sends never rewrite the audit or cause a safe verdict. Alerts are not retried or durable; metrics count successful, failed and dropped attempts. Telegram is not required for evaluation.
+
+## Export and scrape
+
+CSV exports selected recent audit metadata (up to 1,000); the PDF includes counts, severity and up to twelve recent records. Both require a protected account. Report responses specify truncation; the PDF itself also states the window. CSV is metadata-only, not a raw evidence dump. No audio or transcripts. ReportLab is optional. The metrics endpoint is `/api/v1/monitoring/metrics`, admin-only. It uses Prometheus text exposition and fixed labels, counters for completed POST audits and voice turns, HTTP status classes, response-construction duration histogram, and Telegram sends. It excludes lab runs and metrics scrapes, resets on restart and is per-process, not a persistent business metric. `prometheus.example.yml` is a local scrape example; the ignored `.env.prometheus-token` file must contain a current admin JWT, renewed after the existing 30-minute expiration. No public exposure and no long-lived static credential added. The React Export Prometheus metrics button works without a running Prometheus server.
+
+## Verification and limits
+
+150 backend tests passed in the development environment, including authenticated stream snapshots, cross-origin rejection, invalid token rejection, report limits, privacy, metrics, PDF output and simulated Telegram success/failure. The PDF sample was rendered and visually inspected. React TSX and Vite source transpilation checked, but actual npm production build, browser WebSocket proxy, PostgreSQL, real Telegram delivery, Windows scripts and Prometheus server scrape are local acceptance checks. This release is not full production monitoring. All other phases remain intact; optional monitoring is not required by the core evaluator.

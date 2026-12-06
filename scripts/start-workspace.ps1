@@ -1,4 +1,4 @@
-param([ValidateSet('sqlite','postgresql')][string]$Storage='sqlite', [switch]$Ollama)
+param([ValidateSet('sqlite','postgresql')][string]$Storage='sqlite', [switch]$Ollama, [switch]$Telegram, [switch]$AutoAlerts)
 $ErrorActionPreference='Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $python=Join-Path $PWD '.venv\Scripts\python.exe'
@@ -28,10 +28,15 @@ try {
         $env:VOICESENTINEL_DATABASE="postgresql://voicesentinel_app:${escaped}@127.0.0.1:${port}/voicesentinel_ai"
         $pgPassword=$null; $escaped=$null
     } else {$env:VOICESENTINEL_DATABASE='data/workspace.sqlite3'}
+    if ($Telegram) {
+        $env:VOICESENTINEL_TELEGRAM_TOKEN=Read-Private 'Telegram bot token'
+        $env:VOICESENTINEL_TELEGRAM_CHAT_ID=Read-Host 'Telegram numeric chat ID'
+        $env:VOICESENTINEL_TELEGRAM_AUTO=if ($AutoAlerts) {'1'} else {'0'}
+    }
     $env:VOICESENTINEL_WORKSPACE='1'
     $env:VOICESENTINEL_OLLAMA=if ($Ollama) {'1'} else {'0'}
-    & $python -m uvicorn src.main:app --host 127.0.0.1 --port 8001
+    & $python -m uvicorn src.main:app --host 127.0.0.1 --port 8001 --ws-max-size 4096
     if ($LASTEXITCODE -ne 0) {throw 'Backend exited with an error.'}
 } finally {
-    foreach ($n in @('VOICESENTINEL_JWT_SECRET','VOICESENTINEL_ADMIN_PASSWORD','VOICESENTINEL_ANALYST_PASSWORD','VOICESENTINEL_DATABASE','VOICESENTINEL_WORKSPACE','VOICESENTINEL_OLLAMA')) {Remove-Item "Env:$n" -ErrorAction SilentlyContinue}
+    foreach ($n in @('VOICESENTINEL_JWT_SECRET','VOICESENTINEL_ADMIN_PASSWORD','VOICESENTINEL_ANALYST_PASSWORD','VOICESENTINEL_DATABASE','VOICESENTINEL_WORKSPACE','VOICESENTINEL_OLLAMA','VOICESENTINEL_TELEGRAM_TOKEN','VOICESENTINEL_TELEGRAM_CHAT_ID','VOICESENTINEL_TELEGRAM_AUTO')) {Remove-Item "Env:$n" -ErrorAction SilentlyContinue}
 }
